@@ -1,0 +1,86 @@
+
+      renderCatalog();
+      renderAdminItems();
+      alert('Playback cadastrado!');
+    };
+    readerAudio.readAsDataURL(audioFile);
+  };
+  readerCover.readAsDataURL(coverFile);
+});
+
+// ADMIN ITEMS RENDER E REMOVER
+function renderAdminItems(){
+  const el=document.getElementById('adminItemsList');
+  el.innerHTML='';
+  items.forEach((i,idx)=>{
+    const div=document.createElement('div');
+▶    div.innerHTML=`${i.name} - R$ ${i.price.toFixed(2)} <button onclick="removeItem(${idx})" class="btn-dark">Remover</button>`;
+    el.appendChild(div);
+  });
+}
+function removeItem(idx){
+  if(confirm(`Deseja remover "${items[idx].name}"?`)){
+    items.splice(idx,1);
+    saveLS();
+    renderCatalog();
+    renderAdminItems();
+  }
+}
+
+// ADMIN ORDERS
+function renderOrders(){
+  const el=document.getElementById('ordersList');
+  el.innerHTML='';
+  orders.forEach((o,idx)=>{
+    const status = o.paid ? 'Pago ✅' : 'Pendente';
+    const div=document.createElement('div');
+    div.innerHTML=`Pedido ${idx+1} - Usuário: ${o.user||'Desconhecido'} - ${o.items.map(i=>i.name).join(', ')} - ${status} 
+▶    <button onclick="toggleOrder(${idx})" class="btn-dark">${o.paid?'Bloquear':'Liberar'}</button>`;
+    el.appendChild(div);
+  });
+}
+function toggleOrder(idx){
+  orders[idx].paid=!orders[idx].paid;
+  if(orders[idx].paid){
+    orders[idx].items.forEach(item=>{
+      downloads.push({...item, user:orders[idx].user});
+    });
+  } else {
+    orders[idx].items.forEach(i=>{
+      downloads = downloads.filter(d=>!(d.name===i.name && d.user===orders[idx].user));
+    });
+  }
+  saveLS();
+  renderOrders();
+}
+
+// LOGIN AUTOMÁTICO E PERFIL
+document.getElementById('btnDoLogin').addEventListener('click',()=>{
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  if(!u||!p){ alert("Preencha todos os campos!"); return; }
+  user={username:u};
+  currentUser=u;
+  localStorage.setItem('currentUser', u);
+  saveLS();
+  document.getElementById('loginSection').style.display='none';
+  document.getElementById('userProfile').style.display='flex';
+  document.getElementById('currentUserName').innerText=u;
+  alert("Login efetuado e perfil criado!");
+});
+
+document.getElementById('btnLogout').addEventListener('click',()=>{
+  user=null;
+  currentUser=null;
+  localStorage.removeItem('currentUser');
+  document.getElementById('userProfile').style.display='none';
+  document.getElementById('loginSection').style.display='flex';
+});
+
+// Inicializar
+renderCatalog();
+▶</script>
+
+▶</body>
+▶</html>
+
